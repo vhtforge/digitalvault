@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#050805">
+  <meta name="description" content="DIGITAL VAULT — Biblioteca pública de tutoriales, manuales y recursos digitales.">
+  <title>DIGITAL VAULT // Digital Knowledge Archive</title>
+  <style>
+    :root {
+      --bg: #050805;
+      --panel: rgba(8, 17, 10, .88);
+      --green: #39ff78;
+      --green-soft: #9bffb7;
+      --muted: #78917e;
+      --line: rgba(57, 255, 120, .22);
+      --mono: "SFMono-Regular", Consolas, "Liberation Mono", monospace;
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0; min-height: 100vh; background: var(--bg); color: #e3f4e7;
+      font-family: var(--mono); overflow-x: hidden;
+    }
+    #matrix {
+      position: fixed; inset: 0; width: 100%; height: 100%;
+      opacity: .17; pointer-events: none; z-index: -1;
+    }
+    .scanlines {
+      position: fixed; inset: 0; z-index: 2; pointer-events: none;
+      opacity: .08;
+      background: repeating-linear-gradient(to bottom, transparent 0 3px, #9bffb7 4px);
+    }
+    .shell { width: min(1080px, calc(100% - 40px)); margin: auto; }
+    header {
+      min-height: 76px; display: flex; align-items: center; justify-content: space-between;
+      border-bottom: 1px solid var(--line); gap: 16px;
+    }
+    .brand { color: var(--green); font-size: 14px; letter-spacing: .16em; font-weight: 800; }
+    .brand span { color: #dfffe8; }
+    .status { color: var(--green-soft); font-size: 10px; letter-spacing: .12em; }
+    .status::before {
+      content: ""; display: inline-block; width: 7px; height: 7px; margin-right: 8px;
+      border-radius: 50%; background: var(--green); box-shadow: 0 0 10px var(--green);
+    }
+    .hero { padding: 86px 0 48px; text-align: center; }
+    .eyebrow { color: var(--green); font-size: 11px; letter-spacing: .28em; }
+    h1 {
+      margin: 18px 0 12px; color: #f1fff4; font-size: clamp(36px, 8vw, 76px);
+      letter-spacing: .07em; line-height: 1.05; text-shadow: 0 0 24px rgba(57,255,120,.22);
+    }
+    h1 span { color: var(--green); }
+    .subtitle { color: #9ab5a0; font-size: 13px; line-height: 1.8; }
+    .hero-rule { width: 72px; height: 2px; background: var(--green); margin: 28px auto 0; box-shadow: 0 0 12px var(--green); }
+    .section-head { display: flex; justify-content: space-between; align-items: end; gap: 16px; margin: 20px 0; }
+    h2 { margin: 0; color: var(--green-soft); font-size: 16px; letter-spacing: .12em; }
+    .section-note { color: var(--muted); font-size: 10px; margin-top: 8px; }
+    .count { color: var(--green); font-size: 11px; white-space: nowrap; }
+    .toolbar { display: grid; grid-template-columns: 1fr 220px; gap: 12px; margin: 22px 0 28px; }
+    input, select {
+      width: 100%; border: 1px solid var(--line); background: rgba(4, 12, 6, .9);
+      color: #e3f4e7; padding: 14px 15px; border-radius: 2px; font: 12px var(--mono);
+      outline: none;
+    }
+    input:focus, select:focus { border-color: var(--green); box-shadow: 0 0 0 2px rgba(57,255,120,.08); }
+    input::placeholder { color: #67806d; }
+    select option { background: #071008; }
+    .grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+    .resource {
+      position: relative; background: var(--panel); border: 1px solid var(--line);
+      padding: 21px; transition: .2s ease; min-width: 0;
+    }
+    .resource:hover { border-color: rgba(57,255,120,.7); transform: translateY(-2px); box-shadow: 0 8px 30px rgba(0,0,0,.25), 0 0 18px rgba(57,255,120,.06); }
+    .resource-top { display: flex; justify-content: space-between; gap: 12px; align-items: center; }
+    .file-icon { color: var(--green); font-size: 11px; border: 1px solid var(--line); padding: 7px 9px; }
+    .category { color: var(--green-soft); font-size: 9px; letter-spacing: .12em; text-transform: uppercase; }
+    .resource h3 { margin: 19px 0 9px; font-size: 15px; color: #f0fff3; overflow-wrap: anywhere; }
+    .resource p { margin: 0; min-height: 38px; color: #8ca894; font-size: 11px; line-height: 1.7; }
+    .resource-bottom { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-top: 20px; padding-top: 15px; border-top: 1px solid rgba(57,255,120,.12); }
+    .file-meta { color: #718b78; font-size: 9px; }
+    .download {
+      display: inline-block; color: #041008; background: var(--green); text-decoration: none;
+      font: 800 10px var(--mono); letter-spacing: .08em; padding: 11px 13px;
+      border: 1px solid var(--green); transition: .2s;
+    }
+    .download:hover { background: transparent; color: var(--green); box-shadow: 0 0 15px rgba(57,255,120,.15); }
+    .empty {
+      grid-column: 1 / -1; border: 1px dashed var(--line); text-align: center;
+      padding: 48px 20px; color: #8ca894; background: rgba(8,17,10,.55);
+    }
+    .empty strong { display: block; color: var(--green); font-size: 12px; letter-spacing: .1em; margin-bottom: 12px; }
+    .empty p { font-size: 11px; line-height: 1.8; margin: 0; }
+    footer {
+      margin-top: 75px; padding: 22px 0 30px; border-top: 1px solid var(--line);
+      display: flex; justify-content: space-between; gap: 12px; color: #647c69; font-size: 9px;
+      letter-spacing: .1em;
+    }
+    footer span:last-child { color: var(--green); }
+    @media (max-width: 650px) {
+      .shell { width: min(100% - 28px, 1080px); }
+      header { min-height: 65px; }
+      .brand { font-size: 11px; }
+      .status { font-size: 8px; }
+      .hero { padding: 68px 0 38px; }
+      .subtitle { font-size: 11px; }
+      .toolbar { grid-template-columns: 1fr; }
+      .grid { grid-template-columns: 1fr; }
+      .section-head { align-items: start; }
+      footer { flex-direction: column; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { scroll-behavior: auto !important; transition: none !important; }
+    }
+  </style>
+</head>
+<body>
+  <canvas id="matrix" aria-hidden="true"></canvas>
+  <div class="scanlines" aria-hidden="true"></div>
+
+  <header class="shell">
+    <div class="brand">DV<span>_</span> // DIGITAL VAULT</div>
+    <div class="status">SYSTEM ONLINE</div>
+  </header>
+
+  <main class="shell">
+    <section class="hero">
+      <div class="eyebrow">[ DIGITAL KNOWLEDGE ARCHIVE ]</div>
+      <h1>DIGITAL <span>VAULT</span></h1>
+      <div class="subtitle">ACCESS THE KNOWLEDGE.<br>Explore. Learn. Download.</div>
+      <div class="hero-rule"></div>
+    </section>
+
+    <section aria-labelledby="library-title">
+      <div class="section-head">
+        <div>
+          <h2 id="library-title">// ARCHIVE CONTENT</h2>
+          <div class="section-note">Repositorio público de tutoriales y recursos digitales.</div>
+        </div>
+        <div class="count" id="resource-count">0 FILES</div>
+      </div>
+
+      <div class="toolbar">
+        <input id="search" type="search" placeholder="> Buscar en el archivo..." aria-label="Buscar recursos">
+        <select id="category" aria-label="Filtrar por categoría">
+          <option value="">TODAS LAS CATEGORÍAS</option>
+        </select>
+      </div>
+
+      <div class="grid" id="resource-grid" aria-live="polite"></div>
+    </section>
+  </main>
+
+  <footer class="shell">
+    <span>DIGITAL VAULT // PUBLIC RESOURCE ARCHIVE</span>
+    <span>● SYSTEM ONLINE</span>
+  </footer>
+
+  <script>
+    /*
+      AGREGA TUS ARCHIVOS AQUÍ.
+      1. Sube cada ZIP a la carpeta "descargas" de este repositorio.
+      2. Copia el nombre exacto del archivo en "file".
+      3. Completa title, description y category.
+
+      Ejemplo:
+      {
+        title: "Introducción a programación",
+        description: "Tutoriales y ejercicios para comenzar.",
+        category: "Programación",
+        file: "descargas/introduccion-programacion.zip",
+        size: "25 MB"
+      }
+    */
+    const resources = [];
+
+    const grid = document.getElementById("resource-grid");
+    const search = document.getElementById("search");
+    const category = document.getElementById("category");
+    const count = document.getElementById("resource-count");
+
+    function setupCategories() {
+      const categories = [...new Set(resources.map(item => item.category))].sort();
+      categories.forEach(name => {
+        const option = document.createElement("option");
+        option.value = name;
+        option.textContent = name.toUpperCase();
+        category.appendChild(option);
+      });
+    }
+
+    function renderResources() {
+      const term = search.value.trim().toLowerCase();
+      const selected = category.value;
+      const filtered = resources.filter(item => {
+        const matchesText = `${item.title} ${item.description} ${item.category}`.toLowerCase().includes(term);
+        return matchesText && (!selected || item.category === selected);
+      });
+
+      count.textContent = `${filtered.length} FILE${filtered.length === 1 ? "" : "S"}`;
+      grid.replaceChildren();
+
+      if (!filtered.length) {
+        const empty = document.createElement("div");
+        empty.className = "empty";
+        const heading = document.createElement("strong");
+        heading.textContent = resources.length ? "NO MATCHES FOUND" : "ARCHIVE INITIALIZING...";
+        const message = document.createElement("p");
+        message.textContent = resources.length
+          ? "No encontramos recursos con esos criterios. Intenta otra búsqueda."
+          : "Los recursos estarán disponibles aquí próximamente.";
+        empty.append(heading, message);
+        grid.appendChild(empty);
+        return;
+      }
+
+      filtered.forEach(item => {
+        const card = document.createElement("article");
+        card.className = "resource";
+
+        const top = document.createElement("div");
+        top.className = "resource-top";
+        const icon = document.createElement("span");
+        icon.className = "file-icon";
+        icon.textContent = "[ ZIP ]";
+        const tag = document.createElement("span");
+        tag.className = "category";
+        tag.textContent = item.category;
+        top.append(icon, tag);
+
+        const title = document.createElement("h3");
+        title.textContent = item.title;
+        const description = document.createElement("p");
+        description.textContent = item.description;
+
+        const bottom = document.createElement("div");
+        bottom.className = "resource-bottom";
+        const meta = document.createElement("span");
+        meta.className = "file-meta";
+        meta.textContent = `ZIP${item.size ? " · " + item.size : ""}`;
+        const link = document.createElement("a");
+        link.className = "download";
+        link.href = item.file;
+        link.setAttribute("download", "");
+        link.textContent = "↓ DOWNLOAD";
+        bottom.append(meta, link);
+
+        card.append(top, title, description, bottom);
+        grid.appendChild(card);
+      });
+    }
+
+    search.addEventListener("input", renderResources);
+    category.addEventListener("change", renderResources);
+    setupCategories();
+    renderResources();
+
+    // Matrix digital rain background
+    (() => {
+      const canvas = document.getElementById("matrix");
+      const ctx = canvas.getContext("2d");
+      const chars = "アカサタナハマヤラワ0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ";
+      const fontSize = 14;
+      let columns = 0;
+      let drops = [];
+
+      function resize() {
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        canvas.width = Math.floor(window.innerWidth * dpr);
+        canvas.height = Math.floor(window.innerHeight * dpr);
+        canvas.style.width = window.innerWidth + "px";
+        canvas.style.height = window.innerHeight + "px";
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        columns = Math.ceil(window.innerWidth / fontSize);
+        drops = Array.from({ length: columns }, () => Math.random() * -80);
+      }
+
+      function draw() {
+        ctx.fillStyle = "rgba(5, 8, 5, 0.075)";
+        ctx.fillRect(0, 0, window.innerWidth, window.innerHeight);
+        ctx.font = `${fontSize}px monospace`;
+        for (let i = 0; i < drops.length; i++) {
+          const char = chars[Math.floor(Math.random() * chars.length)];
+          ctx.fillStyle = Math.random() > 0.985 ? "#d8ffe2" : "#39ff78";
+          ctx.fillText(char, i * fontSize, drops[i] * fontSize);
+          if (drops[i] * fontSize > window.innerHeight && Math.random() > 0.975) drops[i] = 0;
+          drops[i] += 0.55;
+        }
+        window.requestAnimationFrame(() => setTimeout(draw, 55));
+      }
+
+      resize();
+      window.addEventListener("resize", resize);
+      draw();
+    })();
+  </script>
+</body>
+</html>
