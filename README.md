@@ -2,7 +2,7 @@
 
 DIGITAL VAULT es un repositorio de recursos digitales con una interfaz web de estilo Matrix, diseñado para organizar, consultar y descargar archivos desde una biblioteca centralizada.
 
-🌐 **Live website:** https://vhtforge.github.io/digitalvault/
+
 
 ## ✨ Features
 
@@ -24,7 +24,7 @@ digitalvault/
 ├── README.md
 │
 └── descargas/
-    ├── Software/
+    ├── Dev/
     │   └── example.zip
     │
     ├── Manuals/
@@ -77,7 +77,7 @@ The website is hosted using **GitHub Pages**.
 
 Repository: https://github.com/vhtforge/digitalvault
 
-Website: https://vhtforge.github.io/digitalvault/
+Website: https://vhtforge.github.io/digitalvault/ 🌐
 
 ## 📌 Notes
 
